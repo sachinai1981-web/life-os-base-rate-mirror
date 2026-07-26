@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base-Rate Mirror — Life OS</title>
+<meta name="description" content="Your real hit rate on recurring intentions, and the condition that predicts success. Runs in your browser.">
+<style>
+:root{
+  --paper:oklch(96.5% 0.009 85);--leaf:oklch(98.5% 0.006 85);--ink:oklch(23% 0.014 60);
+  --muted:oklch(52% 0.012 70);--hair:oklch(84% 0.01 80);
+  --red:oklch(55% 0.192 27);--blue:oklch(46% 0.095 248);--blue-soft:oklch(46% 0.095 248 / 0.14);
+  --good:oklch(52% 0.13 155);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+  --sans:ui-sans-serif,"Helvetica Neue","Segoe UI",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --t-kicker:0.72rem;--t-caption:0.78rem;--t-small:0.9rem;
+  --t-body:clamp(1.02rem,0.96rem + 0.3vw,1.16rem);--t-h3:clamp(1.15rem,1rem + 0.7vw,1.5rem);
+  --t-h1:clamp(2.4rem,1.5rem + 4vw,4.6rem);
+  --gap:clamp(1rem,0.6rem + 1.5vw,2rem);--edge:clamp(1.1rem,0.5rem + 3vw,4rem);--maxw:74rem;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --paper:oklch(19.5% 0.012 60);--leaf:oklch(24% 0.012 60);--ink:oklch(90% 0.011 85);
+  --muted:oklch(64% 0.012 75);--hair:oklch(34% 0.012 65);--red:oklch(66% 0.178 27);
+  --blue:oklch(72% 0.105 245);--blue-soft:oklch(72% 0.105 245 / 0.16);--good:oklch(68% 0.14 155);}}
+:root[data-theme=dark]{
+  --paper:oklch(19.5% 0.012 60);--leaf:oklch(24% 0.012 60);--ink:oklch(90% 0.011 85);
+  --muted:oklch(64% 0.012 75);--hair:oklch(34% 0.012 65);--red:oklch(66% 0.178 27);
+  --blue:oklch(72% 0.105 245);--blue-soft:oklch(72% 0.105 245 / 0.16);--good:oklch(68% 0.14 155);}
+*,*::before,*::after{box-sizing:border-box;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:var(--t-body);line-height:1.55;-webkit-font-smoothing:antialiased;}
+h1,h3{font-weight:600;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.015em;}
+h1{font-size:var(--t-h1);}h3{font-size:var(--t-h3);}
+a{color:var(--red);text-underline-offset:2px;}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:2px;}
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:var(--edge);}
+.masthead{border-bottom:2px solid var(--ink);position:sticky;top:0;z-index:20;background:color-mix(in oklch,var(--paper) 88%,transparent);backdrop-filter:saturate(1.2);}
+.masthead .wrap{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding-block:.7rem;}
+.logo{font-family:var(--sans);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:var(--t-small);color:var(--ink);text-decoration:none;}
+.logo b{color:var(--red);}
+.nav-meta{font-family:var(--mono);font-size:var(--t-caption);color:var(--muted);display:flex;gap:1rem;align-items:center;}
+.theme-btn{font:inherit;font-family:var(--mono);font-size:var(--t-caption);background:none;border:1px solid var(--hair);color:var(--muted);padding:.2rem .55rem;border-radius:999px;cursor:pointer;transition:color .2s var(--ease),border-color .2s var(--ease);}
+.theme-btn:hover{color:var(--red);border-color:var(--red);}
+.kicker{font-family:var(--sans);text-transform:uppercase;letter-spacing:.16em;font-size:var(--t-kicker);font-weight:700;color:var(--red);}
+.caption{font-family:var(--sans);font-size:var(--t-caption);color:var(--muted);}
+.mono{font-family:var(--mono);}.tnum{font-variant-numeric:tabular-nums;}
+.rule{height:2px;background:var(--ink);border:0;margin:0;}
+.app-head{padding-block:clamp(1.6rem,1rem + 3vw,3.2rem) 1rem;}
+.app-head h1{margin-top:.3rem;}
+.app-head .dek{max-width:46ch;color:var(--muted);font-style:italic;margin-top:.6rem;}
+.panel{border:1.5px solid var(--ink);background:var(--leaf);padding:clamp(1rem,0.7rem + 1vw,1.6rem);}
+.field{display:flex;flex-direction:column;gap:.35rem;}
+.field>label{font-family:var(--sans);font-size:var(--t-caption);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;}
+input[type=text],input[type=number]{font:inherit;font-size:var(--t-small);color:var(--ink);background:var(--paper);border:1px solid var(--hair);border-radius:8px;padding:.55rem .7rem;width:100%;}
+input:focus{border-color:var(--red);outline:none;}
+input[type=range]{width:100%;accent-color:var(--red);}
+label.chk{display:flex;gap:.5rem;align-items:center;font-family:var(--sans);font-size:var(--t-small);color:var(--ink);}
+label.chk input{width:auto;}
+.btn{font:inherit;font-family:var(--sans);font-weight:700;letter-spacing:.02em;cursor:pointer;background:var(--red);color:oklch(98% 0.01 85);border:1.5px solid var(--red);border-radius:999px;padding:.5rem 1.2rem;transition:transform .18s var(--ease),filter .18s var(--ease);}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.06);}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--ink);padding:.25rem .6rem;font-size:var(--t-small);}
+.btn.ghost:hover{color:var(--red);border-color:var(--red);}
+.lede{font-size:var(--t-h3);line-height:1.35;}.lede b{color:var(--red);}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);}
+.fig{padding:.9rem 1rem;border-right:1px solid var(--hair);}.fig:last-child{border-right:0;}
+.fig .lbl{font-family:var(--sans);text-transform:uppercase;letter-spacing:.08em;font-size:var(--t-kicker);font-weight:700;color:var(--muted);}
+.fig .val{font-size:clamp(1.8rem,1.2rem + 2vw,2.8rem);line-height:1;margin-top:.35rem;font-variant-numeric:tabular-nums;}
+.fig .sub{font-family:var(--mono);font-size:var(--t-caption);color:var(--muted);margin-top:.3rem;}
+.row{display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid var(--hair);cursor:pointer;}
+.row.sel{background:color-mix(in oklch,var(--red) 8%,transparent);}
+.row .pct{font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums;min-width:3rem;}
+.row .nm{font-weight:600;font-size:var(--t-small);}
+.row .rt{margin-left:auto;font-family:var(--mono);font-size:var(--t-caption);color:var(--muted);}
+.drv{display:flex;align-items:center;gap:.6rem;padding:.4rem 0;border-bottom:1px solid var(--hair);font-family:var(--mono);font-size:var(--t-small);}
+.drv .r{margin-left:auto;font-variant-numeric:tabular-nums;}
+.stack{display:flex;flex-direction:column;gap:var(--gap);}
+.grid2{display:grid;gap:var(--gap);grid-template-columns:1fr;}
+@media (min-width:780px){.grid2{grid-template-columns:1.05fr 1.4fr;align-items:start;}}
+footer.foot{border-top:2px solid var(--ink);margin-top:clamp(2rem,1rem + 4vw,5rem);padding-block:1.4rem;}
+footer.foot .wrap{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;justify-content:space-between;font-family:var(--mono);font-size:var(--t-caption);color:var(--muted);}
+</style>
+</head>
+<body>
+<header class="masthead"><div class="wrap">
+  <a class="logo" href="../">LIFE&nbsp;<b>OS</b></a>
+  <div class="nav-meta"><span class="mono">No. 24 · The Oracle Layer</span>
+    <button class="theme-btn" id="themeBtn" type="button">☀ Paper</button></div>
+</div></header>
+
+<main class="wrap">
+  <section class="app-head">
+    <p class="kicker">📊 Foresight · runs in your browser</p>
+    <h1>Base-Rate Mirror</h1>
+    <p class="dek">You plan around 100%. This is the number you actually hit — and the condition
+      that moves it. Your own track record, not a platitude.</p>
+  </section>
+  <hr class="rule">
+
+  <div class="grid2" style="padding-block:var(--gap)">
+    <div class="stack" style="gap:1.2rem">
+      <div>
+        <h3 style="font-size:1.05rem">Your intentions <span class="caption">(lowest hit rate first)</span></h3>
+        <div id="ilist"></div>
+      </div>
+      <form class="panel stack" id="logform" style="gap:.8rem" autocomplete="off">
+        <p class="caption" style="margin:0">Log an attempt to build your own base rate:</p>
+        <div class="field"><label for="iname">Intention</label><input type="text" id="iname" placeholder="Start the side project"></div>
+        <div class="field"><label for="en">Energy that day · <span id="en-out" class="mono tnum">3</span>/5</label><input type="range" id="en" min="1" max="5" value="3"></div>
+        <label class="chk"><input type="checkbox" id="did"> I followed through</label>
+        <button class="btn" type="submit" style="align-self:start">Log attempt</button>
+      </form>
+      <button class="btn ghost" id="reset" type="button" style="align-self:start">↺ Reset to demo</button>
+    </div>
+
+    <section class="stack" id="results" aria-live="polite" style="gap:1rem">
+      <p class="lede" id="verdict"></p>
+      <div class="figrow" id="figs"></div>
+      <div>
+        <h3 style="font-size:1.05rem">What predicted success</h3>
+        <div id="drivers"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <span>BASE-RATE MIRROR · deterministic, in-browser</span>
+  <span><a href="../">← all apps</a></span>
+</div></footer>
+
+<script>
+"use strict";
+const round=(n,d=0)=>Math.round(n*10**d)/10**d;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* ---------- engine (ported from mirror.py + life_core.stats.correlate) ---------- */
+const FEATS=["energy","slept_well","weekend"];
+function mean(a){return a.reduce((s,v)=>s+v,0)/a.length;}
+function pearson(x,y){const mx=mean(x),my=mean(y);let n=0,dx=0,dy=0;for(let i=0;i<x.length;i++){n+=(x[i]-mx)*(y[i]-my);dx+=(x[i]-mx)**2;dy+=(y[i]-my)**2;}return dx===0||dy===0?0:n/Math.sqrt(dx*dy);}
+function correlate(rows,target){if(!rows.length)return[];const feats=Object.keys(rows[0]).filter(k=>k!==target);const y=rows.map(r=>+(r[target]||0));return feats.map(f=>({feature:f,corr:round(pearson(rows.map(r=>+(r[f]||0)),y),3),n:rows.length})).sort((a,b)=>Math.abs(b.corr)-Math.abs(a.corr));}
+function intentions(tasks){const g={};tasks.forEach(t=>{g[t.intention]=g[t.intention]||{name:t.intention,attempts:0,hits:0};g[t.intention].attempts++;if(t.done)g[t.intention].hits++;});return Object.values(g).map(x=>({name:x.name,attempts:x.attempts,hits:x.hits,rate:round(x.hits/x.attempts,3)})).sort((a,b)=>a.rate-b.rate);}
+function conditions(tasks,intention){const rows=[];tasks.forEach(t=>{if(t.intention!==intention)return;const row={};FEATS.forEach(k=>{if(typeof t[k]==="number")row[k]=t[k];});row.done=t.done?1:0;if(Object.keys(row).length>1)rows.push(row);});return correlate(rows,"done");}
+function narrate(g,conds){const pct=Math.round(g.rate*100);let s=`You've intended **${esc(g.name)}** ${g.attempts} times and followed through ${g.hits} — that's **${pct}%**, not the 100% you plan around.`;if(conds.length&&Math.abs(conds[0].corr)>=0.3){const c=conds[0];s+=` When **${esc(c.feature)}** was higher, it ${c.corr>0?"helped":"hurt"} (r=${c.corr}).`;}return s;}
+
+/* ---------- demo + localStorage ---------- */
+const KEY="lifeos.baserate.v1";
+function seed(){const t=[];const E=[2,5,3,4,2,3,2,2,3,2,4,2];E.forEach((e,i)=>{const day=1+i;t.push({intention:"Start the side project",done:e>=4?1:0,energy:e,weekend:([6,0].includes(day%7))?1:0});});for(let i=0;i<10;i++)t.push({intention:"Gym 4x/week",done:i<6?1:0});for(let i=0;i<8;i++)t.push({intention:"Inbox zero by EOD",done:i<2?1:0});return t;}
+function load(){const raw=localStorage.getItem(KEY);if(raw){try{return JSON.parse(raw);}catch(e){}}const s=seed();persist(s);return s;}
+function persist(t){try{localStorage.setItem(KEY,JSON.stringify(t));}catch(e){}}
+let TASKS=load(),selected=null;
+
+/* ---------- render ---------- */
+const md=t=>t.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+function fig(l,v,s){return`<div class="fig"><div class="lbl">${l}</div><div class="val tnum">${v}</div>${s?`<div class="sub">${s}</div>`:""}</div>`;}
+function render(){
+  const ints=intentions(TASKS);
+  if(!ints.length){$("#ilist").innerHTML='<p class="caption">Log an attempt to begin.</p>';$("#verdict").textContent="";$("#figs").innerHTML="";$("#drivers").innerHTML="";return;}
+  if(!selected||!ints.find(i=>i.name===selected))selected=ints[0].name;
+  $("#ilist").innerHTML=ints.map(i=>`<div class="row${i.name===selected?" sel":""}" data-int="${esc(i.name)}"><span class="pct">${Math.round(i.rate*100)}%</span><span class="nm">${esc(i.name)}</span><span class="rt">${i.hits}/${i.attempts}</span></div>`).join("");
+  const g=ints.find(i=>i.name===selected),conds=conditions(TASKS,selected);
+  $("#verdict").innerHTML=md(narrate(g,conds));
+  $("#figs").innerHTML=fig("Hit rate",Math.round(g.rate*100)+"%",`${g.hits} of ${g.attempts}`)+fig("Attempts",g.attempts)+(conds.length?fig("Top driver",conds[0].feature,`r ${conds[0].corr}`):fig("Top driver","—",""));
+  $("#drivers").innerHTML=conds.length?conds.map(c=>{const a=c.corr>0?"🟢↑":c.corr<0?"🔴↓":"⚪";return`<div class="drv"><span>${a} ${esc(c.feature)}</span><span class="r">r = ${c.corr} · n=${c.n}</span></div>`;}).join(""):`<p class="caption">No per-attempt conditions logged for this one yet.</p>`;
+}
+
+/* ---------- wiring ---------- */
+$("#en").addEventListener("input",e=>$("#en-out").textContent=e.target.value);
+$("#ilist").addEventListener("click",e=>{const r=e.target.closest("[data-int]");if(r){selected=r.dataset.int;render();}});
+$("#logform").addEventListener("submit",e=>{e.preventDefault();const n=$("#iname").value.trim();if(!n)return;TASKS.push({intention:n,done:$("#did").checked?1:0,energy:+$("#en").value});selected=n;persist(TASKS);$("#iname").value="";$("#did").checked=false;render();});
+$("#reset").addEventListener("click",()=>{TASKS=seed();selected=null;persist(TASKS);render();});
+const rootEl=document.documentElement;
+function theme(){return rootEl.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");}
+function paint(){$("#themeBtn").textContent=theme()==="dark"?"☾ Press Proof":"☀ Paper";}
+$("#themeBtn").addEventListener("click",()=>{rootEl.setAttribute("data-theme",theme()==="dark"?"light":"dark");paint();});
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",paint);paint();
+render();
+</script>
+</body>
+</html>

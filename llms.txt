@@ -1,0 +1,6 @@
+# Base-Rate Mirror (Life OS)
+> Your real hit-rates on the things you attempt — and what actually drives them.
+
+A single-file, local-first web app. Runs entirely client-side (no server, no network calls); state persists in browser localStorage. Part of the Life OS suite of 30 local-first apps where a language model only narrates and all scoring/simulation is deterministic, auditable code.
+
+Live: https://sachinai1981-web.github.io/life-os-base-rate-mirror/
